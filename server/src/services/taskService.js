@@ -19,9 +19,23 @@ export const createTask = async (taskData, userId) => {
 
     return task;
 };
-export const getAllTasks = async (userId) => {
-    return await Task.find({ owner: userId })
-        .sort({ createdAt: -1 });
+export const getAllTasks = async (userId, filters = {}) => {
+    const query = { owner: userId };
+
+    if (filters.project) {
+        await getProjectById(filters.project, userId);
+        query.project = filters.project;
+    }
+
+    if (filters.status) {
+        query.status = filters.status;
+    }
+
+    if (filters.priority) {
+        query.priority = filters.priority;
+    }
+
+    return await Task.find(query).sort({ createdAt: -1 });
 };
 
 export const getTaskById = async (taskId, userId) => {

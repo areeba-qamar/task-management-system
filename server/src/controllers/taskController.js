@@ -77,17 +77,50 @@ export const create = async (req, res) => {
 
 export const getAll = async (req, res) => {
     try {
-        const tasks = await getAllTasks(req.user._id);
+        const { project, status, priority } = req.query;
+
+        if (status !== undefined &&
+            !['TODO', 'IN_PROGRESS', 'COMPLETED'].includes(status)) {
+            return res.status(400).json({
+                success: false,
+                message: 'Invalid task status'
+            });
+        }
+
+        if (priority !== undefined &&
+            !['LOW', 'MEDIUM', 'HIGH'].includes(priority)) {
+            return res.status(400).json({
+                success: false,
+                message: 'Invalid task priority'
+            });
+        }
+
+        if (project !== undefined &&
+            (typeof project !== 'string' || !project.trim())) {
+            return res.status(400).json({
+                success: false,
+                message: 'Invalid project ID'
+            });
+        }
+
+        const tasks = await getAllTasks(req.user._id, {
+            project,
+            status,
+            priority
+        });
 
         return res.status(200).json({
             success: true,
             count: tasks.length,
             data: tasks
         });
+
     } catch (error) {
-        return res.status(500).json({
+        return res.status(error.statusCode || 500).json({
             success: false,
-            message: 'Failed to retrieve tasks'
+            message: error.statusCode
+                ? error.message
+                : 'Failed to retrieve tasks'
         });
     }
 };
