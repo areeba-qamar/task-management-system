@@ -1,5 +1,6 @@
 import Project from '../models/Project.js';
 import mongoose from 'mongoose';
+import Task from '../models/Task.js';
 
 export const createProject = async (name, description, userId) => {
     const project = await Project.create({
@@ -59,7 +60,14 @@ export const updateProject = async (projectId, userId, updates) => {
 };
 
 export const deleteProject = async (projectId, userId) => {
-    const project = await getProjectById(projectId, userId);
+    await mongoose.connection.transaction(async (session) => {
+        const project = await getProjectById(projectId, userId);
 
-    await project.deleteOne();
+        await Task.deleteMany({
+            project: project._id,
+            owner: userId
+        }).session(session);
+
+        await project.deleteOne({ session });
+    });
 };
