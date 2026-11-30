@@ -1,6 +1,8 @@
 import { createTask,
          getAllTasks,
-         getTaskById
+         getTaskById,
+         updateTask,
+         deleteTask
 } from '../services/taskService.js';
 
 export const create = async (req, res) => {
@@ -107,6 +109,113 @@ export const getById = async (req, res) => {
             message: error.statusCode
                 ? error.message
                 : 'Failed to retrieve task'
+        });
+    }
+};
+
+export const update = async (req, res) => {
+    try {
+        const {
+            title,
+            description,
+            status,
+            priority,
+            dueDate
+        } = req.body ?? {};
+
+        const updates = {
+            title,
+            description,
+            status,
+            priority,
+            dueDate
+        };
+
+        if (Object.values(updates).every(value => value === undefined)) {
+            return res.status(400).json({
+                success: false,
+                message: 'At least one field is required'
+            });
+        }
+
+        if (title !== undefined &&
+            (typeof title !== 'string' || !title.trim())) {
+            return res.status(400).json({
+                success: false,
+                message: 'Invalid task title'
+            });
+        }
+
+        if (description !== undefined &&
+            typeof description !== 'string') {
+            return res.status(400).json({
+                success: false,
+                message: 'Invalid description'
+            });
+        }
+
+        if (status !== undefined &&
+            !['TODO', 'IN_PROGRESS', 'COMPLETED'].includes(status)) {
+            return res.status(400).json({
+                success: false,
+                message: 'Invalid task status'
+            });
+        }
+
+        if (priority !== undefined &&
+            !['LOW', 'MEDIUM', 'HIGH'].includes(priority)) {
+            return res.status(400).json({
+                success: false,
+                message: 'Invalid task priority'
+            });
+        }
+
+        if (dueDate !== undefined && dueDate !== null &&
+            (typeof dueDate !== 'string' ||
+            Number.isNaN(Date.parse(dueDate)))) {
+            return res.status(400).json({
+                success: false,
+                message: 'Invalid due date'
+            });
+        }
+
+        const task = await updateTask(
+            req.params.id,
+            req.user._id,
+            updates
+        );
+
+        return res.status(200).json({
+            success: true,
+            message: 'Task updated successfully',
+            data: task
+        });
+
+    } catch (error) {
+        return res.status(error.statusCode || 500).json({
+            success: false,
+            message: error.statusCode
+                ? error.message
+                : 'Failed to update task'
+        });
+    }
+};
+
+export const remove = async (req, res) => {
+    try {
+        await deleteTask(req.params.id, req.user._id);
+
+        return res.status(200).json({
+            success: true,
+            message: 'Task deleted successfully'
+        });
+
+    } catch (error) {
+        return res.status(error.statusCode || 500).json({
+            success: false,
+            message: error.statusCode
+                ? error.message
+                : 'Failed to delete task'
         });
     }
 };

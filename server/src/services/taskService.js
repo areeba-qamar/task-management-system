@@ -44,3 +44,29 @@ export const getTaskById = async (taskId, userId) => {
 
     return task;
 };
+
+export const updateTask = async (taskId, userId, updates) => {
+    const task = await getTaskById(taskId, userId);
+
+    const allowedFields = [
+        'title',
+        'description',
+        'status',
+        'priority',
+        'dueDate'
+    ];
+
+    for (const field of allowedFields) {
+        if (updates[field] !== undefined) {
+            task[field] = updates[field];
+        }
+    }
+
+    return await task.save();
+};
+
+export const deleteTask = async (taskId, userId) => {
+    const task = await getTaskById(taskId, userId);
+
+    await task.deleteOne();
+};
