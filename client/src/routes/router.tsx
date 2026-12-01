@@ -7,20 +7,31 @@ import ProjectsPage from "@/pages/ProjectsPage"
 import TasksPage from "@/pages/TasksPage"
 import NotFoundPage from "@/pages/NotFoundPage"
 
+import ProtectedRoute from "@/routes/ProtectedRoute"
+import PublicRoute from "@/routes/PublicRoute"
+
 export const router = createBrowserRouter([
   {
     path: "/",
     element: <Navigate to="/login" replace />,
   },
   {
-    path: "/login",
-    element: <LoginPage />,
+    element: <PublicRoute />,
+    children: [
+       {
+        path: "/login",
+        element: <LoginPage />,
+     },
+      {
+       path: "/register",
+       element: <RegisterPage />,
+      },
+    ],
   },
   {
-    path: "/register",
-    element: <RegisterPage />,
-  },
-  {
+    element: <ProtectedRoute />,
+    children: [
+      {
     path: "/dashboard",
     element: <DashboardPage />,
   },
@@ -31,6 +42,9 @@ export const router = createBrowserRouter([
   {
     path: "/tasks",
     element: <TasksPage />,
+  },
+
+],
   },
   {
     path: "*",
