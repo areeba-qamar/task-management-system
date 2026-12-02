@@ -10,6 +10,8 @@ import NotFoundPage from "@/pages/NotFoundPage"
 import ProtectedRoute from "@/routes/ProtectedRoute"
 import PublicRoute from "@/routes/PublicRoute"
 
+import AppLayout from "@/layouts/AppLayout"
+
 export const router = createBrowserRouter([
   {
     path: "/",
@@ -32,7 +34,9 @@ export const router = createBrowserRouter([
     element: <ProtectedRoute />,
     children: [
       {
-    path: "/dashboard",
+         element: <AppLayout />,  // App layout render sidebar and header (dashboar, projectspage, task page) this is called nested routing.
+      children: [
+             {path: "/dashboard",
     element: <DashboardPage />,
   },
   {
@@ -44,6 +48,8 @@ export const router = createBrowserRouter([
     element: <TasksPage />,
   },
 
+],
+  },
 ],
   },
   {
