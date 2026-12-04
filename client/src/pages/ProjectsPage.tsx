@@ -1,3 +1,200 @@
+import { useState, useEffect } from "react"
+import { projectService } from "@/services/project.service"
+import { getApiErrorMessage } from "@/lib/api-error"
+import { Button } from "@/components/ui/button"
+import { Plus, Pencil } from "lucide-react"
+import ProjectForm from "@/components/projects/ProjectForm"
+
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogTrigger,
+} from "@/components/ui/dialog"
+
+import type { 
+  Project,
+  CreateProjectRequest,
+ } from "@/types/project.types"
 export default function ProjectsPage() {
-  return <h1>Projects Page</h1>
+  const [projects, setProjects] = useState<Project[]>([])
+  const [isLoading, setIsLoading] = useState(true)
+  const [error, setError] = useState("")
+  const [isDialogOpen, setIsDialogOpen] = useState(false)
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [formError, setFormError] = useState("")
+  const [editingProject, setEditingProject] =
+  useState<Project | null>(null)
+
+  useEffect(() => {
+    async function fetchProjects() {
+      try {
+        const data = await projectService.getAll()
+        setProjects(data)
+      } catch (error) {
+        setError(getApiErrorMessage(error))
+      } finally {
+        setIsLoading(false)
+      }
+    }
+
+    void fetchProjects()
+  }, [])
+
+  if (isLoading) {
+    return <p>Loading projects...</p>
+  }
+
+  if (error) {
+    return <p className="text-destructive">{error}</p>
+  }
+
+  async function handleCreateProject(data: CreateProjectRequest) {
+  setFormError("")
+  setIsSubmitting(true)
+
+  try {
+    const newProject = await projectService.create(data)
+
+    setProjects((previous) => [newProject, ...previous])
+
+    setIsDialogOpen(false)
+  } catch (error) {
+    setFormError(getApiErrorMessage(error))
+  } finally {
+    setIsSubmitting(false)
+  }
+}
+
+async function handleUpdateProject(data: CreateProjectRequest) {
+  if (!editingProject) return
+
+  setFormError("")
+  setIsSubmitting(true)
+
+  try {
+    const updatedProject = await projectService.update(
+      editingProject._id,
+      data
+    )
+
+    setProjects((previous) =>
+      previous.map((project) =>
+        project._id === updatedProject._id
+          ? updatedProject
+          : project
+      )
+    )
+
+    setIsDialogOpen(false)
+    setEditingProject(null)
+  } catch (error) {
+    setFormError(getApiErrorMessage(error))
+  } finally {
+    setIsSubmitting(false)
+  }
+}
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+  <h1 className="text-2xl font-bold">Projects</h1>
+
+  <Dialog
+  open={isDialogOpen}
+  onOpenChange={(open) => {
+    if (isSubmitting) return
+
+    setIsDialogOpen(open)
+    setFormError("")
+
+    if (!open) {
+      setEditingProject(null)
+    }
+  }}
+>
+  <DialogTrigger
+    render={<Button />}
+    onClick={() => {
+      setEditingProject(null)
+      setFormError("")
+    }}
+  >
+    <Plus size={18} />
+    Create Project
+  </DialogTrigger>
+
+  <DialogContent>
+    <DialogHeader>
+      <DialogTitle>
+        {editingProject ? "Edit Project" : "Create Project"}
+      </DialogTitle>
+
+      <DialogDescription>
+        {editingProject
+          ? "Update your project details."
+          : "Add a new project to organize your tasks."}
+      </DialogDescription>
+    </DialogHeader>
+
+    {formError && (
+      <p role="alert" className="text-sm text-destructive">
+        {formError}
+      </p>
+    )}
+
+    {isDialogOpen && (
+      <ProjectForm
+        key={editingProject?._id ?? "create"}
+        initialData={editingProject ?? undefined}
+        onSubmit={
+          editingProject
+            ? handleUpdateProject
+            : handleCreateProject
+        }
+        isSubmitting={isSubmitting}
+      />
+    )}
+  </DialogContent>
+</Dialog>
+</div>
+
+      {projects.length === 0 ? (
+        <p className="text-muted-foreground">
+          No projects available. Create your first project.
+        </p>
+      ) : (
+        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+          {projects.map((project) => (
+            <div
+              key={project._id}
+              className="rounded-xl border bg-card p-5"
+            >
+              <h2 className="text-lg font-semibold">
+                {project.name}
+              </h2>
+              <p className="mt-2 text-sm text-muted-foreground">
+                {project.description || "No description"}
+              </p>
+              <Button
+  variant="outline"
+  size="sm"
+  className="mt-4"
+  onClick={() => {
+    setEditingProject(project)
+    setFormError("")
+    setIsDialogOpen(true)
+  }}
+>
+  <Pencil size={16} />
+  Edit
+</Button>           
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  )
 }
