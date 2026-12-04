@@ -2,7 +2,7 @@ import { useState, useEffect } from "react"
 import { projectService } from "@/services/project.service"
 import { getApiErrorMessage } from "@/lib/api-error"
 import { Button } from "@/components/ui/button"
-import { Plus, Pencil } from "lucide-react"
+import { Plus, Pencil, Trash2 } from "lucide-react"
 import ProjectForm from "@/components/projects/ProjectForm"
 
 import {
@@ -18,6 +18,19 @@ import type {
   Project,
   CreateProjectRequest,
  } from "@/types/project.types"
+
+
+ import {
+  AlertDialog,
+  AlertDialogContent,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogCancel,
+} from "@/components/ui/alert-dialog"
+
+
 export default function ProjectsPage() {
   const [projects, setProjects] = useState<Project[]>([])
   const [isLoading, setIsLoading] = useState(true)
@@ -27,6 +40,10 @@ export default function ProjectsPage() {
   const [formError, setFormError] = useState("")
   const [editingProject, setEditingProject] =
   useState<Project | null>(null)
+  const [deletingProject, setDeletingProject] =
+  useState<Project | null>(null)
+  const [isDeleting, setIsDeleting] = useState(false)
+  const [deleteError, setDeleteError] = useState("")
 
   useEffect(() => {
     async function fetchProjects() {
@@ -94,6 +111,29 @@ async function handleUpdateProject(data: CreateProjectRequest) {
     setFormError(getApiErrorMessage(error))
   } finally {
     setIsSubmitting(false)
+  }
+}
+
+async function handleDeleteProject() {
+  if (!deletingProject) return
+
+  setDeleteError("")
+  setIsDeleting(true)
+
+  try {
+    await projectService.delete(deletingProject._id)
+
+    setProjects((previous) =>
+      previous.filter(
+        (project) => project._id !== deletingProject._id
+      )
+    )
+
+    setDeletingProject(null)
+  } catch (error) {
+    setDeleteError(getApiErrorMessage(error))
+  } finally {
+    setIsDeleting(false)
   }
 }
 
@@ -178,7 +218,7 @@ async function handleUpdateProject(data: CreateProjectRequest) {
               <p className="mt-2 text-sm text-muted-foreground">
                 {project.description || "No description"}
               </p>
-              <Button
+<Button
   variant="outline"
   size="sm"
   className="mt-4"
@@ -190,11 +230,69 @@ async function handleUpdateProject(data: CreateProjectRequest) {
 >
   <Pencil size={16} />
   Edit
-</Button>           
+</Button>
+
+<Button
+  variant="destructive"
+  size="sm"
+  className="ml-2 mt-4"
+  onClick={() => {
+    setDeletingProject(project)
+    setDeleteError("")
+  }}
+>
+  <Trash2 size={16} />
+  Delete
+</Button>      
             </div>
           ))}
         </div>
       )}
+
+    <AlertDialog
+  open={deletingProject !== null}
+  onOpenChange={(open) => {
+    if (!open && !isDeleting) {
+      setDeletingProject(null)
+      setDeleteError("")
+    }
+  }}
+>
+  <AlertDialogContent>
+    <AlertDialogHeader>
+      <AlertDialogTitle>
+        Delete Project?
+      </AlertDialogTitle>
+
+      <AlertDialogDescription>
+        Are you sure you want to delete "
+        {deletingProject?.name}"?
+        All associated tasks will also be deleted.
+        This action cannot be undone.
+      </AlertDialogDescription>
+    </AlertDialogHeader>
+
+    {deleteError && (
+      <p role="alert" className="text-sm text-destructive">
+        {deleteError}
+      </p>
+    )}
+
+    <AlertDialogFooter>
+      <AlertDialogCancel disabled={isDeleting}>
+        Cancel
+      </AlertDialogCancel>
+
+      <Button
+        variant="destructive"
+        onClick={handleDeleteProject}
+        disabled={isDeleting}
+      >
+        {isDeleting ? "Deleting..." : "Delete Project"}
+      </Button>
+    </AlertDialogFooter>
+  </AlertDialogContent>
+</AlertDialog>
     </div>
   )
 }
