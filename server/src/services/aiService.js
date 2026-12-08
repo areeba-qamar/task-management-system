@@ -5,7 +5,7 @@ import {
     buildContextMessage
 } from '../utils/aiPrompts.js';
 
-export const chatWithAI = async (userId, message) => {
+export const chatWithAI = async (userId, message, history = []) => {
     const context = await getUserContext(userId);
 
     const messages = [
@@ -17,13 +17,12 @@ export const chatWithAI = async (userId, message) => {
             role: 'user',
             content: buildContextMessage(context)
         },
+        ...history.slice(-6),
         {
             role: 'user',
             content: message
         }
     ];
 
-    const response = await generateResponse(messages);
-
-    return response;
+    return await generateResponse(messages);
 };
