@@ -4,6 +4,7 @@ import {
   FolderKanban,
   ListTodo,
   LogOut,
+  Sparkles,
 } from "lucide-react"
 import { useAuth } from "@/hooks/useAuth"
 
@@ -23,6 +24,11 @@ const navigationItems = [
     path: "/tasks",
     icon: ListTodo,
   },
+  {
+    label: "AI Assistant",
+    path: "/ai-assistant",
+    icon: Sparkles
+}
 ]
 
 export default function Sidebar() {

@@ -12,6 +12,8 @@ import PublicRoute from "@/routes/PublicRoute"
 
 import AppLayout from "@/layouts/AppLayout"
 
+import AIAssistantPage from "@/pages/AIAssistantPage";
+
 export const router = createBrowserRouter([
   {
     path: "/",
@@ -47,6 +49,10 @@ export const router = createBrowserRouter([
     path: "/tasks",
     element: <TasksPage />,
   },
+  {
+    path: "/ai-assistant",
+    element: <AIAssistantPage />
+}
 
 ],
   },
