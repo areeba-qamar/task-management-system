@@ -1,14 +1,19 @@
-import { generateResponse } from './llmService.js';
+import {
+    generateResponse,
+    generateStreamingResponse
+} from './llmService.js';
+
 import { getUserContext } from './contextService.js';
+
 import {
     AI_SYSTEM_PROMPT,
     buildContextMessage
 } from '../utils/aiPrompts.js';
 
-export const chatWithAI = async (userId, message, history = []) => {
+const buildMessages = async (userId, message, history = []) => {
     const context = await getUserContext(userId);
 
-    const messages = [
+    return [
         {
             role: 'system',
             content: AI_SYSTEM_PROMPT
@@ -23,6 +28,20 @@ export const chatWithAI = async (userId, message, history = []) => {
             content: message
         }
     ];
+};
+
+export const chatWithAI = async (userId, message, history = []) => {
+    const messages = await buildMessages(userId, message, history);
 
     return await generateResponse(messages);
+};
+
+export const streamChatWithAI = async function* (
+    userId,
+    message,
+    history = []
+) {
+    const messages = await buildMessages(userId, message, history);
+
+    yield* generateStreamingResponse(messages);
 };
