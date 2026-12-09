@@ -9,11 +9,14 @@ import {
     aiGlobalDailyLimiter
 } from '../middleware/aiRateLimit.js';
 
+import { preventConcurrentRequests } from '../middleware/aiConcurrency.js';
+
 const router = express.Router();
 
 router.post(
     '/chat/stream',
     protect,
+    preventConcurrentRequests,
     aiUserMinuteLimiter,
     aiUserDailyLimiter,
     aiGlobalMinuteLimiter,

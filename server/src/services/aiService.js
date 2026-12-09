@@ -32,13 +32,19 @@ const buildMessages = async (userId, message, history = []) => {
 };
 
 export const streamChatWithAI = async function* (
-    userId, message, history = []
+    userId, message, history = [], signal
 ) {
     const messages = await buildMessages(
         userId, message, history
     );
 
+    signal?.throwIfAborted();
+
     const reservation = enforceTokenBudget(messages);
 
-    yield* generateStreamingResponse(messages, reservation);
+    yield* generateStreamingResponse(
+        messages,
+        reservation,
+        signal
+    );
 };

@@ -1,7 +1,4 @@
-import {
-    streamChatWithAI
-} from '../services/aiService.js';
-
+import { streamChatWithAI } from '../services/aiService.js';
 import { validateChatInput } from '../utils/aiValidation.js';
 
 export const streamChat = async (req, res) => {
@@ -14,61 +11,93 @@ export const streamChat = async (req, res) => {
         });
     }
 
-    res.setHeader('Content-Type', 'text/event-stream; charset=utf-8');
-    res.setHeader('Cache-Control', 'no-cache, no-transform');
-    res.setHeader('Connection', 'keep-alive');
-    res.setHeader('X-Accel-Buffering', 'no');
+    const abortController = new AbortController();
 
-    res.flushHeaders();
-
-    let disconnected = false;
-    let hasContent = false;
-
-    res.on('close', () => {
-        disconnected = true;
+    res.once('close', () => {
+        abortController.abort();
     });
 
+    const startStream = () => {
+        if (res.headersSent) return;
+
+        res.setHeader(
+            'Content-Type',
+            'text/event-stream; charset=utf-8'
+        );
+        res.setHeader('Cache-Control', 'no-cache, no-transform');
+        res.setHeader('Connection', 'keep-alive');
+        res.setHeader('X-Accel-Buffering', 'no');
+        res.flushHeaders();
+    };
+
     const sendEvent = (data) => {
-        if (!disconnected && !res.writableEnded) {
+        if (!res.destroyed && !res.writableEnded) {
+            startStream();
             res.write(`data: ${JSON.stringify(data)}\n\n`);
         }
     };
+
+    let hasContent = false;
 
     try {
         for await (const chunk of streamChatWithAI(
             req.user.id,
             input.message,
-            input.history
+            input.history,
+            abortController.signal
         )) {
-            if (disconnected) break;
+            if (abortController.signal.aborted) break;
 
             hasContent = true;
-            sendEvent({ type: 'chunk', content: chunk });
+
+            sendEvent({
+                type: 'chunk',
+                content: chunk
+            });
         }
 
-        if (!disconnected) {
-            if (hasContent) {
-                sendEvent({ type: 'done' });
-            } else {
-                sendEvent({
-                    type: 'error',
-                    message: 'AI assistant returned an empty response'
-                });
-            }
+        if (!abortController.signal.aborted) {
+            sendEvent(
+                hasContent
+                    ? { type: 'done' }
+                    : {
+                        type: 'error',
+                        message: 'AI assistant returned an empty response.'
+                    }
+            );
         }
-
     } catch (error) {
+        if (abortController.signal.aborted) return;
+
         console.error('AI streaming failed:', error.name);
+
+        let message = 'Unable to generate AI response.';
+        let status = 500;
+
+        if (error.status === 400) {
+            status = 400;
+            message = 'AI request could not be processed. Try shortening your conversation.';
+        } else if (error.status === 429) {
+            status = 429;
+            message = 'AI usage limit reached. Please try again later.';
+        } else if (error.code === 'AI_RESPONSE_TRUNCATED') {
+            message = error.message;
+            status = 502;
+        }
+
+        if (!res.headersSent) {
+            return res.status(status).json({
+                success: false,
+                message
+            });
+        }
 
         sendEvent({
             type: 'error',
-            message: error.status === 429
-                ? 'AI usage limit reached. Please try again later.'
-                : 'Unable to generate AI response'
+            message
         });
-
     } finally {
-        if (!disconnected && !res.writableEnded) {
+        if (!res.destroyed && !res.writableEnded) {
             res.end();
         }
     }
