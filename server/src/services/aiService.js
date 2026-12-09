@@ -10,6 +10,8 @@ import {
     buildContextMessage
 } from '../utils/aiPrompts.js';
 
+import { enforceTokenBudget } from './tokenBudgetService.js';
+
 const buildMessages = async (userId, message, history = []) => {
     const context = await getUserContext(userId);
 
@@ -30,18 +32,26 @@ const buildMessages = async (userId, message, history = []) => {
     ];
 };
 
-export const chatWithAI = async (userId, message, history = []) => {
-    const messages = await buildMessages(userId, message, history);
+export const chatWithAI = async (
+    userId, message, history = []
+) => {
+    const messages = await buildMessages(
+        userId, message, history
+    );
 
-    return await generateResponse(messages);
+    const reservation = enforceTokenBudget(messages);
+
+    return await generateResponse(messages, reservation);
 };
 
 export const streamChatWithAI = async function* (
-    userId,
-    message,
-    history = []
+    userId, message, history = []
 ) {
-    const messages = await buildMessages(userId, message, history);
+    const messages = await buildMessages(
+        userId, message, history
+    );
 
-    yield* generateStreamingResponse(messages);
+    const reservation = enforceTokenBudget(messages);
+
+    yield* generateStreamingResponse(messages, reservation);
 };
