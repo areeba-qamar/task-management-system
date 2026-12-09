@@ -1,10 +1,5 @@
 import express from 'express';
-
-import {
-    chat,
-    streamChat
-} from '../controllers/aiController.js';
-
+import { streamChat } from '../controllers/aiController.js';
 import { protect } from '../middleware/authMiddleware.js';
 
 import {
@@ -16,16 +11,14 @@ import {
 
 const router = express.Router();
 
-router.use(protect);
-
-router.use(
+router.post(
+    '/chat/stream',
+    protect,
     aiUserMinuteLimiter,
     aiUserDailyLimiter,
     aiGlobalMinuteLimiter,
-    aiGlobalDailyLimiter
+    aiGlobalDailyLimiter,
+    streamChat
 );
-
-router.post('/chat', chat);
-router.post('/chat/stream', streamChat);
 
 export default router;

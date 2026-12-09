@@ -1,61 +1,8 @@
 import {
-    chatWithAI,
     streamChatWithAI
 } from '../services/aiService.js';
 
 import { validateChatInput } from '../utils/aiValidation.js';
-
-export const chat = async (req, res) => {
-    try {
-        const input = validateChatInput(req.body);
-
-        if (input.error) {
-            return res.status(400).json({
-                success: false,
-                message: input.error
-            });
-        }
-
-        const response = await chatWithAI(
-            req.user.id,
-            input.message,
-            input.history
-        );
-
-        if (!response.trim()) {
-            return res.status(502).json({
-                success: false,
-                message: 'AI assistant returned an empty response'
-            });
-        }
-
-        return res.status(200).json({
-            success: true,
-            data: { response }
-        });
-
-    } catch (error) {
-        if (error.status === 400) {
-    return res.status(400).json({
-        success: false,
-        message: error.message
-    });
-}
-        if (error.status === 429) {
-            return res.status(429).json({
-                success: false,
-                message: 'AI usage limit reached. Please try again later.'
-            });
-        }
-
-        console.error('AI chat failed:', error.name);
-
-        return res.status(500).json({
-            success: false,
-            message: 'Unable to generate AI response'
-        });
-    }
-};
 
 export const streamChat = async (req, res) => {
     const input = validateChatInput(req.body);

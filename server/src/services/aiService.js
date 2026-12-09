@@ -1,5 +1,4 @@
 import {
-    generateResponse,
     generateStreamingResponse
 } from './llmService.js';
 
@@ -30,18 +29,6 @@ const buildMessages = async (userId, message, history = []) => {
             content: message
         }
     ];
-};
-
-export const chatWithAI = async (
-    userId, message, history = []
-) => {
-    const messages = await buildMessages(
-        userId, message, history
-    );
-
-    const reservation = enforceTokenBudget(messages);
-
-    return await generateResponse(messages, reservation);
 };
 
 export const streamChatWithAI = async function* (
