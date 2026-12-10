@@ -36,16 +36,25 @@ export function SuggestedPrompts({
     onSelect
 }: SuggestedPromptsProps) {
     return (
-        <div className="grid w-full max-w-2xl gap-3 sm:grid-cols-2">
+        <div className="grid w-full min-w-0 max-w-2xl gap-3 sm:grid-cols-2">
             {prompts.map(prompt => (
                 <button
                     key={prompt.title}
                     type="button"
                     onClick={() => onSelect(prompt.message)}
-                    className="flex flex-col items-start gap-3 rounded-xl border bg-card p-4 text-left transition-colors hover:bg-muted"
+                    className="glass-panel interactive flex min-w-0
+                        items-center gap-3 p-3 text-left
+                        cursor-pointer hover:border-violet-400/50"
                 >
-                    <prompt.icon size={22} />
-                    <span className="text-sm font-medium">
+                    <div className="flex size-10 shrink-0 items-center
+                        justify-center rounded-xl bg-violet-500/15
+                        text-violet-700 dark:text-violet-300">
+
+                        <prompt.icon size={22} />
+
+                    </div>
+
+                    <span className="min-w-0 break-words text-sm font-medium">
                         {prompt.title}
                     </span>
                 </button>

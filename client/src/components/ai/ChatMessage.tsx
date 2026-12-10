@@ -16,16 +16,18 @@ export function ChatMessage({ message }: ChatMessageProps) {
                 isUser ? "flex-row-reverse" : ""
             }`}
         >
-            <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-muted">
+            <div className="glass-panel flex size-9 shrink-0
+    items-center justify-center rounded-full
+    text-violet-700 dark:text-violet-300">
                 {isUser ? <UserRound size={20} /> : <Bot size={20} />}
             </div>
 
             <div
-                className={`min-w-0 max-w-[85%] rounded-xl p-4 ${
-                    isUser
-                        ? "bg-primary text-primary-foreground"
-                        : "border bg-card"
-                }`}
+                className={`min-w-0 max-w-[85%] rounded-2xl p-4 ${
+    isUser
+        ? "bg-gradient-to-br from-violet-600 to-indigo-600 text-white shadow-lg"
+        : "glass-panel"
+}`}
             >
                 {isUser ? (
                     <p className="whitespace-pre-wrap break-words">

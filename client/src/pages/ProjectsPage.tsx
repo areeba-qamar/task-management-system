@@ -139,7 +139,7 @@ async function handleDeleteProject() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
   <h1 className="text-2xl font-bold">Projects</h1>
 
   <Dialog
@@ -156,7 +156,12 @@ async function handleDeleteProject() {
   }}
 >
   <DialogTrigger
-    render={<Button />}
+    render={
+    <Button
+        variant="ghost"
+        className="gradient-button interactive"
+    />
+}
     onClick={() => {
       setEditingProject(null)
       setFormError("")
@@ -210,7 +215,8 @@ async function handleDeleteProject() {
           {projects.map((project) => (
             <div
               key={project._id}
-              className="rounded-xl border bg-card p-5"
+              className="glass-panel interactive flex min-w-0
+    flex-col break-words p-5"
             >
               <h2 className="text-lg font-semibold">
                 {project.name}
@@ -218,36 +224,38 @@ async function handleDeleteProject() {
               <p className="mt-2 text-sm text-muted-foreground">
                 {project.description || "No description"}
               </p>
-<Button
-  variant="outline"
-  size="sm"
-  className="mt-4"
-  onClick={() => {
-    setEditingProject(project)
-    setFormError("")
-    setIsDialogOpen(true)
-  }}
->
-  <Pencil size={16} />
-  Edit
-</Button>
+<div className="mt-auto flex flex-wrap items-center gap-2 pt-5">
+    <Button
+        variant="ghost"
+        size="sm"
+        className="glass-button interactive"
+        onClick={() => {
+            setEditingProject(project)
+            setFormError("")
+            setIsDialogOpen(true)
+        }}
+    >
+        <Pencil size={16} />
+        Edit
+    </Button>
 
-<Button
-  variant="destructive"
-  size="sm"
-  className="ml-2 mt-4"
-  onClick={() => {
-    setDeletingProject(project)
-    setDeleteError("")
-  }}
->
-  <Trash2 size={16} />
-  Delete
-</Button>      
-            </div>
-          ))}
-        </div>
-      )}
+    <Button
+        variant="ghost"
+        size="sm"
+        className="glass-danger-button interactive"
+        onClick={() => {
+            setDeletingProject(project)
+            setDeleteError("")
+        }}
+    >
+                <Trash2 size={16} />
+        Delete
+    </Button>
+</div>
+</div>
+         ))}
+       </div>
+     )}
 
     <AlertDialog
   open={deletingProject !== null}

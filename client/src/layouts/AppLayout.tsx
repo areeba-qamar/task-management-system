@@ -1,19 +1,48 @@
-import { Outlet } from "react-router-dom"
-import Sidebar from "@/components/layout/Sidebar"
-import Header from "@/components/layout/Header"
+import { useEffect, useState } from "react";
+import { Outlet } from "react-router-dom";
+import Sidebar from "@/components/layout/Sidebar";
+import Header from "@/components/layout/Header";
 
 export default function AppLayout() {
-  return (
-    <div className="flex min-h-screen bg-background">
-      <Sidebar />
+    const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
-      <div className="flex min-w-0 flex-1 flex-col">
-        <Header />
+    useEffect(() => {
+        const handleKeyDown = (event: KeyboardEvent) => {
+            if (event.key === "Escape") {
+                setIsSidebarOpen(false);
+            }
+        };
 
-        <main className="flex-1 p-6">
-          <Outlet />
-        </main>
-      </div>
-    </div>
-  )
+        window.addEventListener("keydown", handleKeyDown);
+
+        return () => {
+            window.removeEventListener("keydown", handleKeyDown);
+        };
+    }, []);
+
+    return (
+        <div className="app-background flex min-h-dvh flex-col">
+
+            <Header
+                isSidebarOpen={isSidebarOpen}
+                onMenuClick={() =>
+                    setIsSidebarOpen(previous => !previous)
+                }
+            />
+
+            <div className="flex min-w-0 flex-1 items-start">
+
+                <Sidebar
+                    isOpen={isSidebarOpen}
+                    onClose={() => setIsSidebarOpen(false)}
+                />
+
+                <main className="min-w-0 flex-1 p-4 lg:pl-6">
+                    <Outlet />
+                </main>
+
+            </div>
+
+        </div>
+    );
 }
