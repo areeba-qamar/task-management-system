@@ -37,17 +37,24 @@ export default function AIAssistantPage() {
                     </p>
                 </div>
 
-                <Button variant="outline" onClick={clearChat}>
+                <Button
+    variant="ghost"
+    onClick={clearChat}
+    className="glass-button interactive shrink-0"
+>
                     <Plus size={18} />
                     New Chat
                 </Button>
             </div>
 
-            <div className="min-h-0 flex-1 overflow-y-auto px-2">
+            <div className="min-h-0 min-w-0 flex-1
+    overflow-y-auto px-3 py-2">
                 {messages.length === 0 ? (
-                    <div className="flex h-full flex-col items-center justify-center gap-6 py-6">
-                        <div className="rounded-full bg-muted p-5">
-                            <Sparkles size={36} />
+                    <div className="flex min-h-full flex-col items-center
+    justify-center gap-4 px-2 py-4">
+                        <div className="glass-panel rounded-full p-4
+    text-violet-700 dark:text-violet-300">
+                            <Sparkles size={28} />
                         </div>
 
                         <div className="text-center">
@@ -65,7 +72,7 @@ export default function AIAssistantPage() {
                         />
                     </div>
                 ) : (
-                    <div className="mx-auto max-w-4xl space-y-6 py-4">
+                    <div className="mx-auto max-w-2xl space-y-6 py-4">
                         {messages.map((message, index) => (
                             <ChatMessage
                                 key={index}
@@ -78,7 +85,7 @@ export default function AIAssistantPage() {
                 )}
             </div>
 
-            <div className="mx-auto mt-4 w-full max-w-4xl">
+            <div className="mx-auto mt-3 w-full max-w-2xl shrink-0">
                 {error && (
                     <div
                         role="alert"

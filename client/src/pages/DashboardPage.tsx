@@ -47,45 +47,61 @@ export default function DashboardPage() {
 }
 
 return (
-  <div className="space-y-6">
-    <h1 className="text-2xl font-bold">Dashboard</h1>
+  <div className="flex flex-col gap-4
+  xl:min-h-[calc(100dvh-7rem)]">
 
-    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <h1 className="text-3xl font-bold tracking-tight">
+      Dashboard
+    </h1>
+
+    <div className="grid shrink-0 gap-4
+      sm:grid-cols-2 xl:grid-cols-4">
+
       <StatCard
         title="Total Projects"
         value={stats.totalProjects}
         icon={FolderKanban}
+        variant="purple"
       />
 
       <StatCard
         title="Total Tasks"
         value={stats.totalTasks}
         icon={ListTodo}
+        variant="blue"
       />
 
       <StatCard
         title="Completed Tasks"
         value={stats.completedTasks}
         icon={CircleCheck}
+        variant="green"
       />
 
       <StatCard
         title="Overdue Tasks"
         value={stats.overdueTasks}
         icon={ClockAlert}
+        variant="red"
       />
-    </div>
-    <div className="grid gap-4 lg:grid-cols-2">
-  <TaskStatusChart
-    pending={stats.pendingTasks}
-    inProgress={stats.inProgressTasks}
-    completed={stats.completedTasks}
-  />
 
-  <CompletionProgress
-    completionRate={stats.completionRate}
-  />
-</div>
+    </div>
+
+    <div className="grid min-h-0 flex-1 gap-4 lg:grid-cols-2">
+
+      <TaskStatusChart
+        pending={stats.pendingTasks}
+        inProgress={stats.inProgressTasks}
+        completed={stats.completedTasks}
+      />
+
+      <CompletionProgress
+        completionRate={stats.completionRate}
+        completedTasks={stats.completedTasks}
+        totalTasks={stats.totalTasks}
+      />
+
+    </div>
   </div>
 )
 }

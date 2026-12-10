@@ -36,6 +36,14 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from "@/components/ui/select";
+
 export default function TasksPage() {
   const [tasks, setTasks] = useState<Task[]>([]);
   const [projects, setProjects] = useState<Project[]>([]);
@@ -194,7 +202,7 @@ export default function TasksPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-bold">Tasks</h1>
 
         <Dialog
@@ -211,7 +219,12 @@ export default function TasksPage() {
           }}
         >
           <DialogTrigger
-            render={<Button />}
+            render={
+    <Button
+        variant="ghost"
+        className="gradient-button interactive"
+    />
+}
             disabled={projects.length === 0 || isFiltering}
             onClick={() => {
               setEditingTask(null);
@@ -258,75 +271,154 @@ export default function TasksPage() {
           Create a project before adding tasks.
         </p>
       )}
-      <div className="flex flex-wrap items-center gap-3">
-        <select
-          aria-label="Filter by project"
-          value={projectFilter}
-          disabled={isFiltering}
-          onChange={(e) =>
+      <div className="grid min-w-0 grid-cols-1 gap-3
+    sm:grid-cols-2 xl:grid-cols-4">
+
+    <Select
+        value={projectFilter || "all"}
+        disabled={isFiltering}
+        onValueChange={(value) => {
+            if (value === null) return;
+
             void fetchFilteredTasks(
-              e.target.value,
-              statusFilter,
-              priorityFilter,
-            )
-          }
-          className="rounded-md border bg-background p-2 text-sm"
+                value === "all" ? "" : value,
+                statusFilter,
+                priorityFilter
+            );
+        }}
+    >
+        <SelectTrigger
+            aria-label="Filter by project"
+            className="glass-panel h-10 w-full min-w-0
+                dark:bg-transparent"
         >
-          <option value="">All Projects</option>
+            <SelectValue>
+                {projectFilter
+                    ? getProjectName(projectFilter)
+                    : "All Projects"}
+            </SelectValue>
+        </SelectTrigger>
 
-          {projects.map((project) => (
-            <option key={project._id} value={project._id}>
-              {project.name}
-            </option>
-          ))}
-        </select>
+        <SelectContent align="start">
+            <SelectItem value="all">
+                All Projects
+            </SelectItem>
 
-        <select
-          aria-label="Filter by status"
-          value={statusFilter}
-          disabled={isFiltering}
-          onChange={(e) =>
+            {projects.map(project => (
+                <SelectItem
+                    key={project._id}
+                    value={project._id}
+                >
+                    {project.name}
+                </SelectItem>
+            ))}
+        </SelectContent>
+    </Select>
+
+    <Select
+        value={statusFilter || "all"}
+        disabled={isFiltering}
+        onValueChange={(value) => {
+            if (value === null) return;
+
             void fetchFilteredTasks(
-              projectFilter,
-              e.target.value as TaskStatus | "",
-              priorityFilter,
-            )
-          }
-          className="rounded-md border bg-background p-2 text-sm"
+                projectFilter,
+                value === "all"
+                    ? ""
+                    : value as TaskStatus,
+                priorityFilter
+            );
+        }}
+    >
+        <SelectTrigger
+            aria-label="Filter by status"
+            className="glass-panel h-10 w-full min-w-0
+                dark:bg-transparent"
         >
-          <option value="">All Statuses</option>
-          <option value="TODO">To Do</option>
-          <option value="IN_PROGRESS">In Progress</option>
-          <option value="COMPLETED">Completed</option>
-        </select>
+            <SelectValue>
+                {statusFilter === "TODO"
+                    ? "To Do"
+                    : statusFilter === "IN_PROGRESS"
+                    ? "In Progress"
+                    : statusFilter === "COMPLETED"
+                    ? "Completed"
+                    : "All Statuses"}
+            </SelectValue>
+        </SelectTrigger>
 
-        <select
-          aria-label="Filter by priority"
-          value={priorityFilter}
-          disabled={isFiltering}
-          onChange={(e) =>
+        <SelectContent align="start">
+            <SelectItem value="all">
+                All Statuses
+            </SelectItem>
+            <SelectItem value="TODO">
+                To Do
+            </SelectItem>
+            <SelectItem value="IN_PROGRESS">
+                In Progress
+            </SelectItem>
+            <SelectItem value="COMPLETED">
+                Completed
+            </SelectItem>
+        </SelectContent>
+    </Select>
+
+    <Select
+        value={priorityFilter || "all"}
+        disabled={isFiltering}
+        onValueChange={(value) => {
+            if (value === null) return;
+
             void fetchFilteredTasks(
-              projectFilter,
-              statusFilter,
-              e.target.value as TaskPriority | "",
-            )
-          }
-          className="rounded-md border bg-background p-2 text-sm"
+                projectFilter,
+                statusFilter,
+                value === "all"
+                    ? ""
+                    : value as TaskPriority
+            );
+        }}
+    >
+        <SelectTrigger
+            aria-label="Filter by priority"
+            className="glass-panel h-10 w-full min-w-0
+                dark:bg-transparent"
         >
-          <option value="">All Priorities</option>
-          <option value="LOW">Low</option>
-          <option value="MEDIUM">Medium</option>
-          <option value="HIGH">High</option>
-        </select>
+            <SelectValue>
+                {priorityFilter === "LOW"
+                    ? "Low"
+                    : priorityFilter === "MEDIUM"
+                    ? "Medium"
+                    : priorityFilter === "HIGH"
+                    ? "High"
+                    : "All Priorities"}
+            </SelectValue>
+        </SelectTrigger>
 
-        <Button
-          variant="outline"
-          disabled={isFiltering}
-          onClick={() => void fetchFilteredTasks("", "", "")}
-        >
-          Clear Filters
-        </Button>
-      </div>
+        <SelectContent align="start">
+            <SelectItem value="all">
+                All Priorities
+            </SelectItem>
+            <SelectItem value="LOW">
+                Low
+            </SelectItem>
+            <SelectItem value="MEDIUM">
+                Medium
+            </SelectItem>
+            <SelectItem value="HIGH">
+                High
+            </SelectItem>
+        </SelectContent>
+    </Select>
+
+    <Button
+        variant="ghost"
+        className="glass-button interactive h-10 w-full"
+        disabled={isFiltering}
+        onClick={() => void fetchFilteredTasks("", "", "")}
+    >
+        Clear Filters
+    </Button>
+
+</div>
       {isFiltering && (
         <p className="text-sm text-muted-foreground">Filtering tasks...</p>
       )}
@@ -346,7 +438,8 @@ export default function TasksPage() {
           {tasks.map((task) => (
             <div
               key={task._id}
-              className="rounded-xl border bg-card p-5 space-y-3"
+              className="glass-panel interactive min-w-0
+    break-words space-y-3 p-5"
             >
               <h2 className="text-lg font-semibold">{task.title}</h2>
 
@@ -365,32 +458,36 @@ export default function TasksPage() {
                     : "Not specified"}
                 </p>
 
-                <Button
-                  variant="outline"
-                  size="sm"
-                  disabled={isFiltering}
-                  onClick={() => {
-                    setEditingTask(task);
-                    setFormError("");
-                    setIsDialogOpen(true);
-                  }}
-                >
-                  <Pencil size={16} />
-                  Edit
-                </Button>
-                <Button
-                  variant="destructive"
-                  size="sm"
-                  className="ml-2"
-                  disabled={isFiltering}
-                  onClick={() => {
-                    setDeletingTask(task);
-                    setDeleteError("");
-                  }}
-                >
-                  <Trash2 size={16} />
-                  Delete
-                </Button>
+                <div className="flex flex-wrap items-center gap-2 pt-4">
+    <Button
+        variant="ghost"
+        size="sm"
+        className="glass-button interactive"
+        disabled={isFiltering}
+        onClick={() => {
+            setEditingTask(task);
+            setFormError("");
+            setIsDialogOpen(true);
+        }}
+    >
+        <Pencil size={16} />
+        Edit
+    </Button>
+
+    <Button
+        variant="ghost"
+        size="sm"
+        className="glass-danger-button interactive"
+        disabled={isFiltering}
+        onClick={() => {
+            setDeletingTask(task);
+            setDeleteError("");
+        }}
+    >
+        <Trash2 size={16} />
+        Delete
+    </Button>
+</div>
               </div>
             </div>
           ))}

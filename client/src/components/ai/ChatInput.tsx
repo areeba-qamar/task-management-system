@@ -26,14 +26,16 @@ export function ChatInput({
     };
 
     return (
-        <div className="rounded-xl border bg-card p-3">
+        <div className="glass-panel p-3">
             <Textarea
                 value={message}
                 onChange={event => setMessage(event.target.value)}
                 placeholder="Ask about your projects and tasks..."
                 maxLength={1000}
                 disabled={isStreaming}
-                className="min-h-20 resize-none border-0 shadow-none"
+                className="min-h-12 max-h-32 resize-none
+                    border-0 bg-transparent shadow-none
+                    dark:bg-transparent"
                 onKeyDown={event => {
                     if (
                         event.key === "Enter" &&
@@ -52,12 +54,20 @@ export function ChatInput({
                 </span>
 
                 {isStreaming ? (
-                    <Button onClick={onStop} variant="outline">
+                    <Button
+                        size="sm"
+                        onClick={onStop}
+                        variant="ghost"
+                        className="glass-danger-button interactive"
+                    >
                         <Square size={16} />
                         Stop
                     </Button>
                 ) : (
                     <Button
+                        size="sm"
+                        variant="ghost"
+                        className="gradient-button interactive"
                         onClick={() => void handleSend()}
                         disabled={!message.trim()}
                     >

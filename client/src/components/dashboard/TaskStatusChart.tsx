@@ -3,7 +3,6 @@ import {
   Pie,
   Cell,
   Tooltip,
-  Legend,
   ResponsiveContainer,
 } from "recharts"
 
@@ -19,41 +18,126 @@ export default function TaskStatusChart({
   completed,
 }: TaskStatusChartProps) {
   const data = [
-    { name: "Pending", value: pending, color: "#f59e0b" },
-    { name: "In Progress", value: inProgress, color: "#3b82f6" },
-    { name: "Completed", value: completed, color: "#22c55e" },
+    {
+      name: "Completed",
+      value: completed,
+      color: "#22C55E",
+    },
+    {
+      name: "In Progress",
+      value: inProgress,
+      color: "#3B82F6",
+    },
+    {
+      name: "Pending",
+      value: pending,
+      color: "#F59E0B",
+    },
   ]
 
   const total = pending + inProgress + completed
 
+  const chartData = data.filter(item => item.value > 0)
+
   return (
-    <div className="rounded-xl border bg-card p-5 shadow-sm">
-      <h2 className="mb-4 text-lg font-semibold">
+    <div className="glass-panel flex min-h-72
+  flex-col p-5">
+
+      <h2 className="text-lg font-semibold">
         Task Status Overview
       </h2>
 
       {total === 0 ? (
-        <div className="flex h-64 items-center justify-center text-muted-foreground">
+        <div className="flex flex-1 items-center
+          justify-center text-sm text-muted-foreground">
           No tasks available yet.
         </div>
       ) : (
-        <ResponsiveContainer width="100%" height={280}>
-          <PieChart>
-            <Pie
-              data={data}
-              dataKey="value"
-              nameKey="name"
-              innerRadius={60}
-              outerRadius={90}
-            >
-              {data.map((entry) => (
-                <Cell key={entry.name} fill={entry.color} />
-              ))}
-            </Pie>
-            <Tooltip />
-            <Legend />
-          </PieChart>
-        </ResponsiveContainer>
+        <>
+         <div className="relative flex min-h-48
+  flex-1 items-center justify-center">
+
+            <div className="h-52 w-full max-w-80">
+
+              <ResponsiveContainer width="100%" height="100%">
+                <PieChart>
+                  <Pie
+                    data={chartData}
+                    dataKey="value"
+                    nameKey="name"
+                    cx="50%"
+                    cy="50%"
+                    innerRadius="65%"
+                    outerRadius="90%"
+                    startAngle={90}
+                    endAngle={-270}
+                    cornerRadius={10}
+                    paddingAngle={chartData.length > 1 ? 3 : 0}
+                    stroke="none"
+                    animationDuration={800}
+                  >
+                    {chartData.map(entry => (
+                      <Cell
+                        key={entry.name}
+                        fill={entry.color}
+                      />
+                    ))}
+                  </Pie>
+
+                  <Tooltip
+                    contentStyle={{
+                      backgroundColor: "var(--popover)",
+                      border: "1px solid var(--border)",
+                      borderRadius: "12px",
+                      color: "var(--foreground)",
+                      boxShadow: "var(--glass-shadow)",
+                    }}
+                    itemStyle={{
+                      color: "var(--foreground)",
+                    }}
+                  />
+
+                </PieChart>
+              </ResponsiveContainer>
+
+            </div>
+
+            <div className="pointer-events-none absolute
+              inset-0 flex flex-col items-center justify-center">
+
+              <span className="text-4xl font-bold">
+                {total}
+              </span>
+
+              <span className="text-sm text-muted-foreground">
+                Total tasks
+              </span>
+
+            </div>
+          </div>
+
+          <div className="mt-4 flex flex-wrap
+            justify-center gap-x-5 gap-y-2">
+
+            {data.map(item => (
+              <div
+                key={item.name}
+                className="flex items-center gap-2"
+              >
+                <span
+                  className="size-2.5 rounded-full"
+                  style={{ backgroundColor: item.color }}
+                />
+
+                <span className="text-xs font-medium
+                  text-muted-foreground">
+                  {item.name}
+                </span>
+              </div>
+            ))}
+
+          </div>
+        </>
       )}
     </div>
   )

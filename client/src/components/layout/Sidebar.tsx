@@ -1,71 +1,121 @@
-import { NavLink } from "react-router-dom"
-import {
-  LayoutDashboard,
-  FolderKanban,
-  ListTodo,
-  LogOut,
-  Sparkles,
-} from "lucide-react"
-import { useAuth } from "@/hooks/useAuth"
+import { NavLink } from "react-router-dom";
+import { X } from "lucide-react";
+
+import dashboardIcon from "@/assets/icons/dashboard.svg";
+import projectsIcon from "@/assets/icons/projects.svg";
+import tasksIcon from "@/assets/icons/tasks.svg";
+import aiAssistantIcon from "@/assets/icons/ai-assistant.svg";
 
 const navigationItems = [
   {
     label: "Dashboard",
     path: "/dashboard",
-    icon: LayoutDashboard,
+    icon: dashboardIcon,
   },
   {
     label: "Projects",
     path: "/projects",
-    icon: FolderKanban,
+    icon: projectsIcon,
   },
   {
     label: "Tasks",
     path: "/tasks",
-    icon: ListTodo,
+    icon: tasksIcon,
   },
   {
     label: "AI Assistant",
     path: "/ai-assistant",
-    icon: Sparkles
+    icon: aiAssistantIcon,
+  },
+];
+
+interface SidebarProps {
+  isOpen: boolean;
+  onClose: () => void;
 }
-]
 
-export default function Sidebar() {
-  const { logout } = useAuth()
-
+export default function Sidebar({ isOpen, onClose }: SidebarProps) {
   return (
-  <aside className="flex w-64 shrink-0 flex-col border-r bg-card p-4">
-    <h2 className="mb-8 text-xl font-bold">
-      Task Management
-    </h2>
+    <>
+      {isOpen && (
+        <button
+          type="button"
+          aria-label="Close navigation"
+          onClick={onClose}
+          className="fixed inset-x-0 bottom-0 top-20
+  z-40 bg-black/40 backdrop-blur-sm lg:hidden"
+        />
+      )}
 
-    <nav className="flex flex-1 flex-col gap-2">
-      {navigationItems.map((item) => (
-        <NavLink
-          key={item.path}
-          to={item.path}
-          className={({ isActive }) =>
-            `flex items-center gap-3 rounded-md px-3 py-2 transition-colors ${
-              isActive
-                ? "bg-primary text-primary-foreground"
-                : "hover:bg-muted"
-            }`
-          }
+      <aside
+        id="app-sidebar"
+        className={`glass-panel fixed bottom-4 left-4
+    top-24 z-50 flex w-60 shrink-0 flex-col
+    overflow-y-auto p-4 text-foreground
+    transition-transform duration-300
+    motion-reduce:transition-none
+    lg:sticky lg:bottom-auto lg:left-auto
+    lg:top-24 lg:z-20 lg:ml-4 lg:mt-4
+    lg:h-[calc(100dvh-7rem)]
+    lg:visible lg:translate-x-0 ${
+      isOpen ? "visible translate-x-0" : "invisible -translate-x-[120%]"
+    }`}
+      >
+        <div
+          className="mb-5 flex items-center
+          justify-between px-3"
         >
-          <item.icon size={20} />
-          {item.label}
-        </NavLink>
-      ))}
-    </nav>
+          <p
+            className="text-xs font-semibold
+            tracking-widest text-muted-foreground"
+          >
+            WORKSPACE
+          </p>
 
-    <button
-      onClick={logout}
-      className="flex items-center gap-3 rounded-md px-3 py-2 hover:bg-muted"
-    >
-      <LogOut size={20} />
-      Logout
-    </button>
-  </aside>
-)
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close sidebar"
+            className="rounded-lg p-1
+              hover:bg-muted lg:hidden"
+          >
+            <X size={20} />
+          </button>
+        </div>
+
+        <nav aria-label="Main navigation" className="flex flex-col gap-3">
+          {navigationItems.map((item) => (
+            <NavLink
+              key={item.path}
+              to={item.path}
+              onClick={onClose}
+              className={({ isActive }) =>
+                `interactive flex items-center gap-3
+                rounded-2xl px-4 py-3.5
+                text-sm font-medium ${
+                  isActive
+                    ? "gradient-button"
+                    : "text-muted-foreground hover:bg-violet-500/10 hover:text-foreground"
+                }`
+              }
+            >
+              {({ isActive }) => (
+                <>
+                  <img
+                    src={item.icon}
+                    alt=""
+                    className={`size-6 shrink-0 ${
+                      isActive ? "brightness-0 invert" : ""
+                    }`}
+                  />
+
+                  <span>{item.label}</span>
+                </>
+              )}
+            </NavLink>
+          ))}
+        </nav>
+      </aside>
+    </>
+  );
 }
