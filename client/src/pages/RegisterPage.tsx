@@ -64,7 +64,8 @@ export default function RegisterPage() {
     >
       <form onSubmit={handleSubmit} className="space-y-4">
         {error && (
-          <p role="alert" className="text-sm text-destructive">
+          <p role="alert" className="rounded-xl border border-rose-400/30
+bg-rose-500/10 p-3 text-sm text-rose-300">
             {error}
           </p>
         )}
@@ -72,6 +73,7 @@ export default function RegisterPage() {
         <div className="space-y-2">
           <Label htmlFor="name">Full Name</Label>
           <Input
+            className="auth-input"
             id="name"
             placeholder="Enter your name"
             autoComplete="name"
@@ -84,6 +86,7 @@ export default function RegisterPage() {
         <div className="space-y-2">
           <Label htmlFor="email">Email</Label>
           <Input
+            className="auth-input"
             id="email"
             type="email"
             placeholder="Enter your email"
@@ -97,6 +100,7 @@ export default function RegisterPage() {
         <div className="space-y-2">
           <Label htmlFor="password">Password</Label>
           <Input
+            className="auth-input"
             id="password"
             type="password"
             placeholder="Create a password"
@@ -113,6 +117,7 @@ export default function RegisterPage() {
             Confirm Password
           </Label>
           <Input
+            className="auth-input"
             id="confirmPassword"
             type="password"
             placeholder="Confirm your password"
@@ -125,16 +130,16 @@ export default function RegisterPage() {
 
         <Button
           type="submit"
-          className="w-full"
+          className="auth-submit w-full"
           disabled={isSubmitting}
         >
           {isSubmitting ? "Creating account..." : "Register"}
         </Button>
       </form>
 
-      <p className="text-center text-sm text-muted-foreground">
+      <p className="text-center text-sm text-indigo-200">
         Already have an account?{" "}
-        <Link to="/login" className="font-medium text-primary underline">
+        <Link to="/login" className="auth-link">
           Sign in
         </Link>
       </p>
