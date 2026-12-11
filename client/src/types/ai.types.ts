@@ -1,13 +1,22 @@
 export type ChatRole = "user" | "assistant";
 
 export interface ChatMessage {
+    _id?: string;
     role: ChatRole;
     content: string;
+    createdAt?: string;
+}
+
+export interface Conversation {
+    _id: string;
+    title: string;
+    createdAt: string;
+    updatedAt: string;
 }
 
 export interface ChatRequest {
     message: string;
-    history?: ChatMessage[];
+    conversationId: string;
 }
 
 export interface ChatResponse {

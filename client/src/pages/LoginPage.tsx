@@ -41,7 +41,8 @@ export default function LoginPage() {
     >
       <form onSubmit={handleSubmit} className="space-y-4">
         {error && (
-          <p role="alert" className="text-sm text-destructive">
+          <p role="alert" className="rounded-xl border border-rose-400/30
+bg-rose-500/10 p-3 text-sm text-rose-300">
             {error}
           </p>
         )}
@@ -49,6 +50,7 @@ export default function LoginPage() {
         <div className="space-y-2">
           <Label htmlFor="email">Email</Label>
           <Input
+            className="auth-input"
             id="email"
             type="email"
             placeholder="Enter your email"
@@ -62,6 +64,7 @@ export default function LoginPage() {
         <div className="space-y-2">
           <Label htmlFor="password">Password</Label>
           <Input
+            className="auth-input"
             id="password"
             type="password"
             placeholder="Enter your password"
@@ -74,16 +77,16 @@ export default function LoginPage() {
 
         <Button
           type="submit"
-          className="w-full"
+          className="auth-submit w-full"
           disabled={isSubmitting}
         >
           {isSubmitting ? "Signing in..." : "Sign in"}
         </Button>
       </form>
 
-      <p className="text-center text-sm text-muted-foreground">
+      <p className="text-center text-sm text-indigo-200">
         Don't have an account?{" "}
-        <Link to="/register" className="font-medium text-primary underline">
+        <Link to="/register" className="auth-link">
           Register
         </Link>
       </p>

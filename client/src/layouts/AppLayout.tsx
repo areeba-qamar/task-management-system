@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Outlet } from "react-router-dom";
 import Sidebar from "@/components/layout/Sidebar";
 import Header from "@/components/layout/Header";
+import Footer from "@/components/Footer";
 
 export default function AppLayout() {
     const [isSidebarOpen, setIsSidebarOpen] = useState(false);
@@ -37,9 +38,15 @@ export default function AppLayout() {
                     onClose={() => setIsSidebarOpen(false)}
                 />
 
-                <main className="min-w-0 flex-1 p-4 lg:pl-6">
-                    <Outlet />
-                </main>
+                <main className="flex min-w-0 flex-1 flex-col p-4 lg:pl-6">
+    <div className="flex-1">
+        <Outlet />
+    </div>
+
+    <div className="mt-6">
+        <Footer />
+    </div>
+</main>
 
             </div>
 

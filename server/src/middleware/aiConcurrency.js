@@ -1,7 +1,11 @@
-const activeUsers = new Set();
+const activeUsers = new Map();
+
+export const hasActiveAIRequest = (userId) => {
+    return activeUsers.has(String(userId));
+};
 
 export const preventConcurrentRequests = (req, res, next) => {
-    const userId = req.user.id;
+    const userId = String(req.user.id);
 
     if (activeUsers.has(userId)) {
         return res.status(429).json({
@@ -10,9 +14,15 @@ export const preventConcurrentRequests = (req, res, next) => {
         });
     }
 
-    activeUsers.add(userId);
+    const requestToken = Symbol();
 
-    const release = () => activeUsers.delete(userId);
+    activeUsers.set(userId, requestToken);
+
+    const release = () => {
+        if (activeUsers.get(userId) === requestToken) {
+            activeUsers.delete(userId);
+        }
+    };
 
     res.once('finish', release);
     res.once('close', release);

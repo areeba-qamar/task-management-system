@@ -11,6 +11,11 @@ import {
 
 import { enforceTokenBudget } from './tokenBudgetService.js';
 
+import {
+    getRecentHistory,
+    saveMessage
+} from './conversationService.js';
+
 const buildMessages = async (userId, message, history = []) => {
     const context = await getUserContext(userId);
 
@@ -32,19 +37,55 @@ const buildMessages = async (userId, message, history = []) => {
 };
 
 export const streamChatWithAI = async function* (
-    userId, message, history = [], signal
+    userId,
+    message,
+    conversationId,
+    signal
 ) {
+    const history = await getRecentHistory(
+        conversationId,
+        userId
+    );
+
     const messages = await buildMessages(
-        userId, message, history
+        userId,
+        message,
+        history
     );
 
     signal?.throwIfAborted();
 
     const reservation = enforceTokenBudget(messages);
 
-    yield* generateStreamingResponse(
-        messages,
-        reservation,
-        signal
+    await saveMessage(
+        conversationId,
+        userId,
+        'user',
+        message
     );
+
+    let assistantResponse = '';
+
+    try {
+        for await (const chunk of generateStreamingResponse(
+            messages,
+            reservation,
+            signal
+        )) {
+            signal?.throwIfAborted();
+
+            assistantResponse += chunk;
+
+            yield chunk;
+        }
+    } finally {
+        if (assistantResponse.trim()) {
+            await saveMessage(
+                conversationId,
+                userId,
+                'assistant',
+                assistantResponse
+            );
+        }
+    }
 };
